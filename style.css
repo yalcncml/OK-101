@@ -74,8 +74,8 @@ button:disabled {
 .diff-header {
     display: flex;
     font-weight: bold;
-    padding: 5px 0;
-    border-bottom: 1px solid #ccc;
+    padding: 10px 0;
+    border-bottom: 2px solid #ccc;
     margin-bottom: 10px;
     background-color: #e9e9e9;
 }
@@ -83,74 +83,74 @@ button:disabled {
 .diff-header-col {
     flex: 1;
     text-align: center;
+    padding: 0 10px;
 }
 
-
 .diff-output {
-    max-height: 400px;
+    max-height: 500px;
     overflow-y: auto;
     border: 1px solid #e0e0e0;
-    padding: 10px;
     background-color: #fff;
-    margin-bottom: 15px;
     border-radius: 5px;
 }
 
-/* Yan yana farklılık gösterimi için yeni stiller */
-.diff-row {
+/* Yan yana gösterim için yeni stiller */
+.side-by-side {
     display: flex;
-    margin-bottom: 5px;
-    border-bottom: 1px dashed #eee;
-    padding: 5px 0;
+    gap: 10px;
 }
 
-.diff-col {
+.code-panel {
     flex: 1;
-    padding: 0 10px;
     font-family: 'Courier New', Courier, monospace;
-    white-space: pre-wrap; /* Satır sonlarını koru */
-    word-break: break-all; /* Uzun kelimeleri böl */
-    line-height: 1.5;
-    position: relative; /* Vurgulama için */
+    white-space: pre-wrap;
+    word-break: break-all;
+    line-height: 1.6;
+    padding: 10px;
 }
 
-/* Farklılık olan satırlar */
-.diff-col.red {
-    color: red;
-    font-weight: bold;
-    background-color: #ffebeb; /* Hafif kırmızı arka plan */
-    border-left: 3px solid red;
-}
-
-/* Yalnızca bir tarafta olan (eklenen/silinen) satırlar için */
-.diff-col.added {
-    color: green;
-    background-color: #ebffe1; /* Yeşil arka plan */
-    border-left: 3px solid green;
-}
-
-.diff-col.removed {
-    color: gray; /* Çıkarılanı gri yapabiliriz */
-    text-decoration: line-through; /* Üstü çizili */
-    background-color: #f0f0f0; /* Gri arka plan */
-    border-left: 3px solid gray;
-}
-
-
-.current-diff {
-    background-color: #fffacd !important; /* Mevcut farklılık için sarı vurgu */
-    border: 1px solid #ffeb3b !important; /* Vurguyu daha belirgin hale getir */
-    box-shadow: 0 0 5px rgba(255, 235, 59, 0.5);
-}
-
-
-.navigation-buttons {
+.line {
     display: flex;
-    justify-content: space-between;
+    padding: 2px 5px;
+    border-radius: 3px;
+}
+
+.line-num {
+    min-width: 40px;
+    color: #888;
+    text-align: right;
+    padding-right: 15px;
+    user-select: none; /* Satır numaraları seçilemesin */
+}
+
+.line.added {
+    background-color: #e6ffed; /* Açık yeşil */
+}
+
+.line.removed {
+    background-color: #ffeef0; /* Açık kırmızı */
+    text-decoration: line-through;
+    color: #b00;
+}
+
+.line.empty {
+    background-color: #f8f8f8;
 }
 
 .no-diffs {
     text-align: center;
-    padding: 20px;
-    color: #666;
+    padding: 30px;
+    color: #555;
+    font-size: 18px;
+}
+
+.navigation-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+.current-diff {
+    background-color: #fff8c4 !important;
+    outline: 1px solid #fdd835;
 }

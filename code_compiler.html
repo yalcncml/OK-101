@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kod Kıyaslayıcı (Yan Yana)</title>
     <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsdiff/8.0.2/diff.min.js"></script>
 </head>
 <body>
     <div class="container">
@@ -25,8 +26,10 @@
                 <div class="diff-header-col">Kod 1</div>
                 <div class="diff-header-col">Kod 2</div>
             </div>
-            <div id="diffOutput" class="diff-output">
-                </div>
+            <div id="diffOutput" class="diff-output side-by-side">
+                <div class="code-panel" id="diff-panel1"></div>
+                <div class="code-panel" id="diff-panel2"></div>
+            </div>
             <div class="navigation-buttons">
                 <button id="prevDiffBtn" disabled>&#9664; Önceki Farklılık</button>
                 <button id="nextDiffBtn" disabled>Sonraki Farklılık &#9654;</button>

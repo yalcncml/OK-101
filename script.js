@@ -2,12 +2,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const code1TextArea = document.getElementById('code1');
     const code2TextArea = document.getElementById('code2');
     const compareBtn = document.getElementById('compareBtn');
-    const diffOutput = document.getElementById('diffOutput');
+    const diffPanel1 = document.getElementById('diff-panel1');
+    const diffPanel2 = document.getElementById('diff-panel2');
     const prevDiffBtn = document.getElementById('prevDiffBtn');
     const nextDiffBtn = document.getElementById('nextDiffBtn');
 
-    let diffLines = []; // Eksik olan satırların listesi (gerçek satır numaraları)
-    let currentDiffIndex = -1; // Mevcut farklılığın indeksi
+    let totalDiffs = 0;
+    let currentDiffIndex = -1;
 
     compareBtn.addEventListener('click', compareCodes);
     prevDiffBtn.addEventListener('click', () => navigateDiff(-1));
@@ -17,91 +18,97 @@ document.addEventListener('DOMContentLoaded', () => {
         const code1 = code1TextArea.value;
         const code2 = code2TextArea.value;
 
-        const lines1 = code1.split(/\r?\n/).filter(line => line.trim() !== ''); // Boş satırları dikkate alma
-        const lines2 = code2.split(/\r?\n/).filter(line => line.trim() !== '');
-
-        // Set'lere dönüştürerek hızlı arama yap
-        const set1 = new Set(lines1);
-        const set2 = new Set(lines2);
-
-        diffLines = []; // Her karşılaştırmada sıfırla
+        // Clear previous results
+        diffPanel1.innerHTML = '';
+        diffPanel2.innerHTML = '';
+        totalDiffs = 0;
         currentDiffIndex = -1;
-        diffOutput.innerHTML = ''; // Önceki sonuçları temizle
 
-        let outputHtml = '';
-        let missingCount = 0;
+        const diff = Diff.diffLines(code1, code2);
 
-        // Code 1'de olup Code 2'de olmayan satırlar (Silinenler)
-        lines1.forEach((line, index) => {
-            if (!set2.has(line)) {
-                missingCount++;
-                // HTML'de gerçek satır numarasını gösterelim
-                outputHtml += `
-                    <div class="diff-row removed" data-line-index="${index}">
-                        <div class="diff-col">Satır ${index + 1} (Kod 1'de var, Kod 2'de yok):</div>
-                        <div class="diff-col removed">${line}</div>
-                    </div>
-                `;
-                diffLines.push(index); // Gerçek HTML satırının indeksini kaydet
+        let panel1Html = '';
+        let panel2Html = '';
+        let lineNum1 = 1;
+        let lineNum2 = 1;
+
+        diff.forEach(part => {
+            const lines = part.value.split(/\r?\n/);
+            if (lines[lines.length - 1] === '') {
+                lines.pop();
+            }
+
+            const isDiff = part.added || part.removed;
+            const dataAttribute = isDiff ? `data-diff-index="${totalDiffs}"` : '';
+
+            lines.forEach(line => {
+                if (part.added) {
+                    panel2Html += `<div class="line added" ${dataAttribute}><span class="line-num">${lineNum2++}</span>${escapeHtml(line)}</div>`;
+                    panel1Html += `<div class="line empty" ${dataAttribute}></div>`;
+                } else if (part.removed) {
+                    panel1Html += `<div class="line removed" ${dataAttribute}><span class="line-num">${lineNum1++}</span>${escapeHtml(line)}</div>`;
+                    panel2Html += `<div class="line empty" ${dataAttribute}></div>`;
+                } else {
+                    panel1Html += `<div class="line common"><span class="line-num">${lineNum1++}</span>${escapeHtml(line)}</div>`;
+                    panel2Html += `<div class="line common"><span class="line-num">${lineNum2++}</span>${escapeHtml(line)}</div>`;
+                }
+            });
+
+            if (isDiff) {
+                totalDiffs++;
             }
         });
 
-        // Code 2'de olup Code 1'de olmayan satırlar (Eklenenler)
-        lines2.forEach((line, index) => {
-            if (!set1.has(line)) {
-                missingCount++;
-                // HTML'de gerçek satır numarasını gösterelim
-                outputHtml += `
-                    <div class="diff-row added" data-line-index="${index + lines1.length}"> <div class="diff-col">Satır ${index + 1} (Kod 2'de var, Kod 1'de yok):</div>
-                        <div class="diff-col added">${line}</div>
-                    </div>
-                `;
-                diffLines.push(index + lines1.length); // Gerçek HTML satırının indeksini kaydet
-            }
-        });
+        diffPanel1.innerHTML = panel1Html;
+        diffPanel2.innerHTML = panel2Html;
 
-        if (missingCount === 0) {
-            outputHtml = '<div class="no-diffs">Hiç eksik satır bulunamadı.</div>';
-            updateNavigationButtons();
-        } else {
-            currentDiffIndex = 0; // İlk eksik satıra otomatik olarak git
+        if (totalDiffs === 0 && (panel1Html || panel2Html)) {
+             diffPanel1.innerHTML = '<div class="no-diffs">Kodlar arasında fark bulunamadı.</div>';
+             diffPanel2.innerHTML = '';
         }
 
-        diffOutput.innerHTML = outputHtml;
-        if (diffLines.length > 0) {
-            scrollToDiff(currentDiffIndex);
-        }
         updateNavigationButtons();
     }
 
     function navigateDiff(direction) {
+        if (totalDiffs === 0) return;
+
+        // Remove highlight from the current diff
+        if (currentDiffIndex !== -1) {
+            const oldDiffElements = document.querySelectorAll(`[data-diff-index='${currentDiffIndex}']`);
+            oldDiffElements.forEach(el => el.classList.remove('current-diff'));
+        }
+
         const newIndex = currentDiffIndex + direction;
 
-        if (newIndex >= 0 && newIndex < diffLines.length) {
+        if (newIndex >= 0 && newIndex < totalDiffs) {
             currentDiffIndex = newIndex;
-            scrollToDiff(currentDiffIndex);
         }
+
+        // Highlight the new current diff
+        if (currentDiffIndex !== -1) {
+            const newDiffElements = document.querySelectorAll(`[data-diff-index='${currentDiffIndex}']`);
+            newDiffElements.forEach(el => el.classList.add('current-diff'));
+
+            // Scroll the element into view
+            if (newDiffElements.length > 0) {
+                newDiffElements[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
         updateNavigationButtons();
     }
 
-    function scrollToDiff(diffIndexInArray) {
-        // Tüm vurguları kaldır
-        document.querySelectorAll('.diff-row').forEach(row => {
-            row.classList.remove('current-diff');
-        });
-
-        // Mevcut eksik satırın gerçek HTML elemanını bul ve vurgula
-        const targetLineDataIndex = diffLines[diffIndexInArray];
-        const targetRow = document.querySelector(`.diff-row[data-line-index="${targetLineDataIndex}"]`);
-        
-        if (targetRow) {
-            targetRow.classList.add('current-diff');
-            targetRow.scrollIntoView({ behavior: 'smooth', block: 'center' }); // Orta kısımda göster
+    function updateNavigationButtons() {
+        if (totalDiffs === 0) {
+            prevDiffBtn.disabled = true;
+            nextDiffBtn.disabled = true;
+            return;
         }
+        prevDiffBtn.disabled = currentDiffIndex <= 0;
+        nextDiffBtn.disabled = currentDiffIndex >= totalDiffs - 1;
     }
 
-    function updateNavigationButtons() {
-        prevDiffBtn.disabled = currentDiffIndex <= 0;
-        nextDiffBtn.disabled = currentDiffIndex >= diffLines.length - 1 || diffLines.length === 0;
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
     }
 });
